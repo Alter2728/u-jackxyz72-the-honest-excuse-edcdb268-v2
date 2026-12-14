@@ -41,6 +41,14 @@ flatter excuse.
 Revision note: this is the post-open rebuild of the entry,
 written fresh after the bounty opened, so the repository
 and the work behind it both sit inside the bounty window.
+
+Second revision: validation now also guards the confession's
+shape, not just its beats — the apology must come before the
+standup admission, the standup admission before the Wednesday
+discovery, and "almost" must appear twice, once as the claim
+made at the standup and once as the word that collapses.
+Without that order and echo the line is a list of facts
+instead of a confession that turns on itself.
 """
 
 import os
@@ -72,6 +80,16 @@ def validate(text: str) -> None:
                  "'almost' was doing all the work"):
         if beat not in text:
             raise ValueError(f"excuse is missing its beat: {beat}")
+    # The confession only lands in order: apology, then the
+    # standup admission, then the Wednesday discovery.
+    if not (text.index("Sorry it's late")
+            < text.index("for the standup")
+            < text.index("Wednesday")):
+        raise ValueError("excuse beats are out of confession order")
+    # "almost" must echo: the claim at the standup and the
+    # word that turns out to have been doing all the work.
+    if text.count("almost") != 2:
+        raise ValueError("excuse needs 'almost' exactly twice")
 
 
 def main() -> None:
